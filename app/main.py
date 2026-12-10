@@ -1,10 +1,30 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+import httpx
+
 
 from app.routers.generate import router as generate_router
 from app.routers.users import router as users_router
 from app.routers.products import router as products_router
 
-app = FastAPI(title="AI Backend Toolkit", version="0.1.0")
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     app.state.http_client = httpx.AsyncClient()
+#     yield
+
+#     await app.state.http_client.aclose()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        app.state.http_client = client
+
+        yield
+
+app = FastAPI(title="AI Backend Toolkit",
+               version="0.1.0",
+               lifespan=lifespan)
 
 app.include_router(generate_router)
 app.include_router(users_router)
