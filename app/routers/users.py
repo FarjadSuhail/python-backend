@@ -3,14 +3,18 @@ from fastapi import APIRouter
 from app.schemas.users import UserResponse
 from app.services.user_service import fetch_user
 
+from fastapi import Request
+
 router = APIRouter(
     prefix="/users",
     tags=["Users"]
 )
 
 @router.get("/{user_id}", response_model=UserResponse)
-async def get_user(user_id: int) -> UserResponse:
-    response = await fetch_user(user_id)
+async def get_user(user_id: int, request: Request) -> UserResponse:
+    
+    client = request.app.state.http_client
+    response = await fetch_user(user_id, client)
     print(response)
     return UserResponse(
         id = response["id"],
