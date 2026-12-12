@@ -11,6 +11,16 @@ class GenerateRequest(BaseModel):
 
 
 class GenerateResponse(BaseModel):
-    prompt: str
+    prompt: str 
     model: str
     response: str
+
+
+class BatchGenerateRequest(BaseModel):
+    prompts: list[str] = Field(min_length=1, max_length=10)
+    model: Literal["gpt", "opus", "llama"] = "llama"
+    
+class BatchGenerateResponse(BaseModel):
+    model: str
+    total_prompts: int
+    responses: list[str]
