@@ -10,6 +10,10 @@ from app.schemas.generate import (
 
 from app.services.llm_service import generate_batch_text
 
+from fastapi.responses import StreamingResponse
+from app.services.llm_service import generate_stream_text
+
+
 router = APIRouter(prefix="/generate", tags=["Generation"])
 
 
@@ -33,5 +37,14 @@ async def generate(
     return BatchGenerateResponse(
         model= request.model,
         total_prompts= len(request.prompts),
-        responses =request.prompts
+        responses =response
+    )
+
+@router.post("/stream")
+async def generate_stream(request: GenerateRequest) -> StreamingResponse:
+    response = generate_stream_text(request.prompt, request.model)
+
+    return StreamingResponse(
+        content = response,
+        media_type = "text/plain"
     )

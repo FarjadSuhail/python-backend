@@ -1,5 +1,5 @@
 import asyncio
-
+from collections.abc import AsyncIterator
 
 async def generate_text(prompt: str, model: str) -> str:
     await asyncio.sleep(2)
@@ -7,6 +7,7 @@ async def generate_text(prompt: str, model: str) -> str:
 
 
 async def generate_batch_text(
+
     prompts: list[str],
     model: str) -> list[str]:
     
@@ -22,3 +23,12 @@ async def generate_batch_text(
         return_exceptions=True
     )
     return results
+
+async def generate_stream_text(
+    prompt: str,
+    model: str) -> AsyncIterator[str]:
+    
+    text = f"Simulated response from {model}: {prompt}"
+    for word in text.split():
+        await asyncio.sleep(0.3)
+        yield word + " "
