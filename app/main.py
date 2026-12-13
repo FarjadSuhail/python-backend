@@ -14,10 +14,31 @@ from app.routers.products import router as products_router
 
 #     await app.state.http_client.aclose()
 
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+
+#     async with httpx.AsyncClient(timeout=10.0) as client:
+#         app.state.http_client = client
+
+#         yield
+
+# max_connections=100	Maximum number of connections in the pool
+# max_keepalive_connections=20	Maximum number of idle connections retained for reuse
+# timeout=10.0	Timeout configuration for network operations, including waiting for a pooled connection
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    limits = httpx.Limits(
+        max_connections=100,
+        max_keepalive_connections=20
+    )
+
+    async with httpx.AsyncClient(
+        timeout=10.0,
+        limits=limits
+    ) as client:
+
         app.state.http_client = client
 
         yield
